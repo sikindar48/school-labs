@@ -1,0 +1,44 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  @apply border-surface-2;
+}
+
+body {
+  @apply bg-surface-0 text-text-primary font-body;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  @apply font-display;
+}
+
+code {
+  @apply font-mono bg-surface-2 px-2 py-1 rounded text-sm;
+}
+
+* {
+  @apply transition-colors duration-200;
+}
+
+input:focus,
+button:focus,
+select:focus,
+textarea:focus {
+  @apply outline-none;
+}
+
+::-webkit-scrollbar {
+  @apply w-2 h-2;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-surface-2;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-brand-purple rounded hover:bg-brand-purple/80;
+}

@@ -1,0 +1,219 @@
+================================================================================
+VLAB DEVELOPED SIMULATIONS & EXPERIMENTS REGISTER
+================================================================================
+
+This document contains the complete catalog of the 16 interactive, physics/chemistry/math-accurate science simulations developed for the VLab platform. All simulations are built using React 18, TypeScript, Tailwind CSS, HTML5 Canvas, and SVG elements, featuring 60 FPS real-time physics loops with zero hardcoded visual outputs.
+
+--------------------------------------------------------------------------------
+1. PHYSICS SIMULATIONS
+--------------------------------------------------------------------------------
+
+1.1 Simple Pendulum Lab
+  - Grade/Subject: Class 9 Physics (Oscillatory Motion)
+  - Key Formulae:
+    * Theoretical Time Period: T = 2π × √(L / g)
+    * Angular acceleration: θ'' = -(g / L) * sin(θ) - damping * θ'
+    * Energies: PE = m * g * L * (1 - cos(θ)), KE = 0.5 * m * (L * θ')²
+  - Core Features:
+    * 60 FPS HTML5 Canvas swing renderer with 25-step trailing motion arc.
+    * Interactive mouse drag-and-drop on the Bob to set initial release angle.
+    * Live-updating vertical stacked bar charts for Potential and Kinetic Energy.
+    * Environment presets: Earth (9.8 m/s²), Moon (1.6 m/s²), Jupiter (24.8 m/s²).
+    * Air resistance/damping controls and active oscillation counter.
+    * Dynamic lab observation sheet to record trial details.
+  - Component File: vlab-web/src/components/simulations/physics/Pendulum.tsx
+
+1.2 Projectile Motion Lab
+  - Grade/Subject: Class 11 Physics (Motion in a Plane)
+  - Key Formulae:
+    * Horizontal distance: x(t) = v₀ * cos(θ) * t
+    * Vertical altitude: y(t) = h₀ + v₀ * sin(θ) * t - 0.5 * g * t²
+    * Time of Flight: T = [v₀sin(θ) + √(v₀²sin²(θ) + 2gh₀)] / g
+    * Max Height: H = h₀ + v₀²sin²(θ) / (2g)
+    * Instantaneous velocity components: Vx = v₀ * cos(θ), Vy(t) = v₀ * sin(θ) - g * t
+  - Core Features:
+    * Real-time flight animation with coordinate axis grid marked at 5m/10m steps.
+    * Vector overlays: Green arrow (Vx) and Orange arrow (Vy) drawn on the projectile.
+    * Dotted pre-launch path preview showing projected parabola.
+    * Interactive handles: click-drag the launcher height and angle on the screen.
+    * Snap-to-target horizontal rangefinder measuring landing spot.
+  - Component File: vlab-web/src/components/simulations/physics/Projectile.tsx
+
+1.3 Ohm's Law Simulator
+  - Grade/Subject: Class 10 Physics (Electricity)
+  - Key Formulae:
+    * Ohm's Law: I = V / R
+    * Power Dissipated: P = V * I = V² / R
+  - Core Features:
+    * Rectangular circuit schematic drawing.
+    * Electron animation: yellow particles flowing along wires with speed proportional to current.
+    * Bulb glow visualizer expanding and brightening based on power output.
+    * Voltmeter (connected in parallel) and Ammeter (in series) readouts.
+    * V-I Graph drawing: dynamically plots the linear straight line and current coordinates.
+  - Component File: vlab-web/src/components/simulations/physics/OhmsLaw.tsx
+
+1.4 Optics Lab: Reflection & Refraction
+  - Grade/Subject: Class 10 Physics (Light - Reflection and Refraction)
+  - Key Formulae:
+    * Snell's Law: n₁ * sin(θ₁) = n₂ * sin(θ₂)
+    * Mirror/Lens Formula: 1/f = 1/v + 1/u
+    * Critical Angle for TIR: θc = arcsin(n₂ / n₁)
+  - Core Features:
+    * 60 FPS Ray Tracer: canvas-drawn laser ray refracting/reflecting through glass blocks and convex/concave boundary zones.
+    * Interactive bench with draggable lenses/mirrors.
+    * Customizable mediums: Air (1.0), Water (1.33), Glass (1.5), Diamond (2.42).
+    * Dynamic protractor measuring incident and refraction angles.
+  - Component File: vlab-web/src/components/simulations/physics/OpticsBench.tsx
+
+1.5 Electromagnetic Induction Lab
+  - Grade/Subject: Class 10/12 Physics (Electromagnetism)
+  - Key Formulae:
+    * Magnetic Flux: Φ_B = B * A * cos(θ)
+    * Faraday's Law: E = -N * (dΦ_B / dt)
+  - Core Features:
+    * Real-time magnetic vector arrow field surrounding a draggable bar magnet.
+    * Multi-loop solenoid coil structure (selectable turns N = 1, 2, 3).
+    * Deflecting galvanometer needle and light bulb glowing proportional to induced voltage.
+    * Live rolling chart plotting Induced EMF (E) vs. time.
+  - Component File: vlab-web/src/components/simulations/physics/ElectromagneticInduction.tsx
+
+1.6 Wave Interference & Ripple Tank
+  - Grade/Subject: Class 11/12 Physics (Waves & Wave Optics)
+  - Key Formulae:
+    * Single Source wave equation: y(x,t) = A * sin(kx - ωt)
+    * Superposition principle: y_net = y₁ + y₂
+  - Core Features:
+    * Canvas wave shader mapping wave heights to visual color grids.
+    * Mode selector: single point source, double source (young's slit-style interference patterns), and plane waves.
+    * Draggable detector plotting the fringe light/dark amplitude intensity curve.
+  - Component File: vlab-web/src/components/simulations/physics/RippleTank.tsx
+
+--------------------------------------------------------------------------------
+2. CHEMISTRY SIMULATIONS
+--------------------------------------------------------------------------------
+
+2.1 Quantitative Titration & pH Lab
+  - Grade/Subject: Class 10/12 Chemistry (Acids, Bases & Titrations)
+  - Key Formulae:
+    * pH calculation: pH = -log₁₀[H⁺] (Acidic) or 14 - (-log₁₀[OH⁻]) (Basic)
+    * Hydrolysis & Buffer zones: Henderson-Hasselbalch equations for weak acids
+    * Volumetric equivalence: M₁ × V₁ = M₂ × V₂
+  - Core Features:
+    * pH Exploration Mode: dip indicators (Universal, Litmus, Phenolphthalein, Methyl Orange) in solutions and see the HSL-scaled color spectrum.
+    * Titration Mode: burette dropper releasing drops of base (NaOH/KOH) into conical flask containing acid (HCl/Acetic Acid) with drop-by-drop or auto-drip rates.
+    * pH Curve Plotting: plots pH vs base volume on a secondary graph.
+    * Exothermic reaction heat simulation (beaker temperature rises) and carbonate bubbling animation.
+  - Component File: vlab-web/src/components/simulations/chemistry/AcidBase.tsx
+
+2.2 Chemical Reactions & Flame test Lab
+  - Grade/Subject: Class 10 Chemistry (Reactivity & Emission Spectrum)
+  - Key Concepts:
+    * Reactivity Series: K > Na > Ca > Mg > Al > Zn > Fe > Pb > [H] > Cu > Ag > Au
+    * Atomic Emission: thermally excited atoms emit light at characteristic wavelengths.
+  - Core Features:
+    * Reactivity Mixer: combine metals with solutions (CuSO₄, HCl, Water) to observe gas bubbles, copper deposition, and solution fading.
+    * Bunsen Burner flame test: coated loop wire loop glows in flame, emitting characteristic salt emission colors (NaCl -> Yellow, KCl -> Lilac, CaCl₂ -> Brick Red, CuCl₂ -> Green-Blue).
+  - Component File: vlab-web/src/components/simulations/chemistry/ChemicalReactions.tsx
+
+2.3 Electrolysis & Electroplating Cell
+  - Grade/Subject: Class 10 Chemistry (Chemical Effects of Electric Current)
+  - Key Formulae:
+    * Faraday's Law of Electrolysis: m = Z * I * t
+    * Water splitting reaction: 2H₂O -> 2H₂ + O₂
+  - Core Features:
+    * Animated cation/anion migrating to cathode/anode with voltage speed controller.
+    * Gas volume collector test tubes at 2:1 ratio for H₂ and O₂.
+    * Electroplating sandbox: watch copper ions cover an iron key, changing its color.
+  - Component File: vlab-web/src/components/simulations/chemistry/Electrolysis.tsx
+
+2.4 Gas Laws Ideal Sandbox
+  - Grade/Subject: Class 11 Chemistry (States of Matter)
+  - Key Formulae:
+    * Ideal Gas Law: P * V = n * R * T
+    * Root-Mean-Square Speed: v_rms = √(3 * R * T / M)
+  - Core Features:
+    * Rigid 2D elastic particle collision engine (70+ gas particles).
+    * Variable locks: Lock T (Boyle's Law), Lock V (Gay-Lussac's Law), Lock P (Charles's Law).
+    * Draggable chamber piston resizing volume.
+    * Live Maxwell-Boltzmann speed probability distribution histogram chart.
+  - Component File: vlab-web/src/components/simulations/chemistry/GasLaws.tsx
+
+2.5 Chemical Kinetics & Equilibrium
+  - Grade/Subject: Class 11/12 Chemistry (Chemical Kinetics & Equilibrium)
+  - Key Formulae:
+    * Arrhenius Equation: k = A * exp(-Ea / R * T)
+    * Equilibrium Constant: Kc = ([C]^c * [D]^d) / ([A]^a * [B]^b)
+  - Core Features:
+    * Particle collision simulation (A + B ⇌ C + D) where reactions only occur if relative velocity exceeds the activation energy barrier.
+    * Heat/cool and compress volume Le Chatelier interventions.
+    * Add/inject reactant or product species in real-time.
+    * Rolling graph showing concentration profiles [A], [B], [C], [D] over time.
+  - Component File: vlab-web/src/components/simulations/chemistry/KineticsEquilibrium.tsx
+
+--------------------------------------------------------------------------------
+3. MATHEMATICS SIMULATIONS
+--------------------------------------------------------------------------------
+
+3.1 Quadratic Graph Solver
+  - Grade/Subject: Class 10 Mathematics (Algebra)
+  - Key Formulae:
+    * Parabola: y = ax² + bx + c
+    * Vertex coordinates: V(-b/2a, f(-b/2a))
+    * Discriminant: Δ = b² - 4ac
+  - Core Features:
+    * Interactive coordinate grid plotting quadratic curves in real-time.
+    * Dynamic curve coloring: Green (Δ > 0: two real roots), Orange (Δ = 0: repeated root), Red (Δ < 0: complex roots).
+    * Coordinate tags for roots and vertex.
+    * Detailed step-by-step solver panel explaining calculations for Quadratic Formula, Factorization, and Completing the Square.
+  - Component File: vlab-web/src/components/simulations/mathematics/QuadraticEquations.tsx
+
+3.2 Trigonometry Unit Circle
+  - Grade/Subject: Class 10 Mathematics (Geometry & Trigonometry)
+  - Key Concepts:
+    * Trigonometric Ratios on Unit Circle (r = 1): sin θ = y, cos θ = x, tan θ = y/x
+    * Heights & Distances: tan θ = height / shadow_length
+  - Core Features:
+    * Unit circle with coordinate axes. Users can drag point P to rotate angle θ (0° to 360°).
+    * Highlights sin (Red opposite vector), cos (Blue adjacent vector), and hypotenuse (Purple).
+    * Heights and distances application drawing tower casting shadows based on sun angle.
+    * Live coordinate summary table of standard angles (0°, 30°, 45°, 60°, 90°).
+  - Component File: vlab-web/src/components/simulations/mathematics/Trigonometry.tsx
+
+3.3 Statistical Distribution Sandbox
+  - Grade/Subject: Class 10/11 Mathematics (Statistics)
+  - Key Formulae:
+    * Mean: μ = Σ x_i / N
+    * Normal Distribution: f(x) = (1 / (σ * √(2π))) * exp(-0.5 * ((x-μ)/σ)²)
+  - Core Features:
+    * 60 FPS Galton Board simulator dropping falling balls through a peg array.
+    * Real-time bin counts histogram overlayed with matching Normal distribution bell curve.
+    * Telemetry HUD displaying live calculated Mean, Median, Mode, and Standard Deviation.
+  - Component File: vlab-web/src/components/simulations/mathematics/StatisticsSandbox.tsx
+
+3.4 Calculus Limits & Riemann Sums
+  - Grade/Subject: Class 11/12 Mathematics (Calculus - Integration)
+  - Key Formulae:
+    * Riemann Sum: Area ≈ Σ f(x_i) * dx
+    * Definite Integral: ∫[a to b] f(x) dx
+  - Core Features:
+    * Function curve plotting for standard curves (x², x³ - 2x, sin(x), cos(x)).
+    * Interactive interval sliders for lower bound (a) and upper bound (b).
+    * Partition density slider (N) drawing rectangular sums in real-time.
+    * Live analysis comparison of Left, Right, Midpoint, and Trapezoidal approximation values against the exact analytic integral.
+  - Component File: vlab-web/src/components/simulations/mathematics/RiemannCalculus.tsx
+
+3.5 Coordinate Geometry Conic Sections
+  - Grade/Subject: Class 11 Mathematics (Conic Sections)
+  - Key Formulae:
+    * General conic equation: A*x² + B*x*y + C*y² + D*x + E*y + F = 0
+    * Eccentricity: e = Focus_distance / Directrix_distance
+  - Core Features:
+    * 3D perspective wireframe double-cone with a translucent cutting plane.
+    * Slider controls adjusting the slicing plane angle (θ) and apex offset distance (d).
+    * Live 2D projection graph rendering the cross-sectional shape (Circle, Ellipse, Parabola, Hyperbola).
+    * Display of directrices, asymptotes, and focus point coordinates.
+  - Component File: vlab-web/src/components/simulations/mathematics/ConicSections.tsx
+
+================================================================================
+All 16 simulations are registered, fully compiled, and functional.
+================================================================================

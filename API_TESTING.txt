@@ -1,0 +1,181 @@
+================================================================================
+VLAB API TESTING GUIDE
+================================================================================
+
+Quick cURL examples to test the API locally. Run these in a terminal after:
+  1. Starting backend: cd vlab-api && npm run dev
+  2. Starting frontend: cd vlab-web && npm run dev
+
+================================================================================
+HEALTH CHECK
+================================================================================
+
+curl http://localhost:3001/health
+
+Expected response:
+{
+  "status": "ok",
+  "timestamp": "2024-06-09T10:30:00.000Z"
+}
+
+================================================================================
+AUTHENTICATION ENDPOINTS
+================================================================================
+
+1. LOGIN (get access token)
+   
+   curl -X POST http://localhost:3001/api/auth/login \
+     -H "Content-Type: application/json" \
+     -d '{
+       "email": "student@school.com",
+       "password": "password123",
+       "role": "student"
+     }'
+
+   Response includes:
+   - accessToken (JWT token, valid 15 minutes)
+   - refreshToken (in httpOnly cookie)
+   - user object
+
+2. REFRESH TOKEN (get new access token)
+   
+   curl -X POST http://localhost:3001/api/auth/refresh \
+     -H "Content-Type: application/json" \
+     -b "refreshToken=<your_refresh_token>"
+
+3. LOGOUT (invalidate tokens)
+   
+   curl -X POST http://localhost:3001/api/auth/logout \
+     -H "Authorization: Bearer <your_access_token>" \
+     -b "refreshToken=<your_refresh_token>"
+
+4. FORGOT PASSWORD (request OTP)
+   
+   curl -X POST http://localhost:3001/api/auth/forgot-password \
+     -H "Content-Type: application/json" \
+     -d '{
+       "email": "student@school.com"
+     }'
+
+5. RESET PASSWORD (using OTP)
+   
+   curl -X POST http://localhost:3001/api/auth/reset-password \
+     -H "Content-Type: application/json" \
+     -d '{
+       "email": "student@school.com",
+       "otp": "123456",
+       "newPassword": "newpassword123"
+     }'
+
+================================================================================
+USING AUTHORIZATION HEADER
+================================================================================
+
+For protected endpoints, include the accessToken:
+
+curl http://localhost:3001/api/some-protected-route \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+
+If token expired (401 response):
+  - Refresh using /auth/refresh endpoint
+  - Get new accessToken
+  - Retry with new token
+
+================================================================================
+COMMON RESPONSES
+================================================================================
+
+Success (2xx):
+{
+  "success": true,
+  "data": {
+    // response data
+  }
+}
+
+Error (4xx/5xx):
+{
+  "success": false,
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Validation failed",
+    "details": {
+      "email": "Invalid email format"
+    }
+  }
+}
+
+================================================================================
+HTTP STATUS CODES
+================================================================================
+
+200 OK              - Request successful
+400 Bad Request     - Invalid request data (validation error)
+401 Unauthorized    - Missing or invalid authentication
+403 Forbidden       - Authenticated but not authorized
+404 Not Found       - Route or resource doesn't exist
+409 Conflict        - Resource already exists
+429 Too Many        - Rate limit exceeded (100 req/15min)
+500 Server Error    - Internal server error
+
+================================================================================
+FRONTEND TESTING
+================================================================================
+
+Once both servers are running:
+
+1. Visit: http://localhost:5173
+2. Click "Student" role
+3. Enter:
+   Email: student@school.com
+   Password: password123
+4. Click "Sign In"
+
+If backend is running, you'll be logged in and redirected to dashboard.
+
+If backend is not running, you'll see an error:
+  "Login failed. Please try again."
+
+================================================================================
+DATABASE SEEDING
+================================================================================
+
+To create sample data for testing, run this in vlab-api after creating tables:
+
+INSERT INTO students (student_id, name, email, password_hash, grade, class_section, is_active, created_at, updated_at)
+VALUES (
+  'STU_abc123',
+  'John Doe',
+  'student@school.com',
+  '$2a$10$...',  // bcrypt hash of "password123"
+  '10',
+  'A',
+  1,
+  1717939800,
+  1717939800
+);
+
+Note: Use bcrypt to hash passwords in production!
+
+================================================================================
+TROUBLESHOOTING
+================================================================================
+
+Backend not starting?
+  - Check if port 3001 is already in use: lsof -i :3001
+  - Check .env file has valid configuration
+  - Run: npm install
+
+Frontend not connecting to API?
+  - Check VITE_API_URL in .env matches backend URL
+  - Verify backend is running on port 3001
+  - Check browser console for CORS errors
+  - Enable CORS in backend if needed
+
+Authentication not working?
+  - Verify JWT_SECRET and JWT_REFRESH_SECRET in .env
+  - Check tokens are being stored in browser storage
+  - Verify token format in Authorization header: "Bearer <token>"
+  - Check token expiry times
+
+================================================================================

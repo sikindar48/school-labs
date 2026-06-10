@@ -1,0 +1,162 @@
+================================================================================
+VLAB - QUICK START GUIDE
+================================================================================
+
+PROJECT STRUCTURE:
+  vlab-web/   - Frontend (React + Vite)
+  vlab-api/   - Backend (Express + Turso)
+
+================================================================================
+FRONTEND SETUP (vlab-web)
+================================================================================
+
+1. Install dependencies:
+   cd vlab-web
+   npm install
+
+2. Create .env file:
+   cp .env.example .env
+   # Update VITE_API_URL if needed (default: http://localhost:3001)
+
+3. Start development server:
+   npm run dev
+   # Frontend will be at http://localhost:5173
+
+4. Available scripts:
+   npm run dev      - Start dev server
+   npm run build    - Build for production
+   npm run preview  - Preview production build
+   npm run lint     - Run ESLint
+   npm run type-check - Check TypeScript types
+   npm run format   - Format code with Prettier
+
+================================================================================
+BACKEND SETUP (vlab-api)
+================================================================================
+
+1. Install dependencies:
+   cd vlab-api
+   npm install
+
+2. Create .env file:
+   cp .env.example .env
+   # Configure:
+   #   TURSO_DATABASE_URL - Local SQLite path or Turso database URL
+   #   TURSO_AUTH_TOKEN   - Leave empty for local dev
+   #   JWT_SECRET         - Change in production
+   #   FRONTEND_URL       - Update if frontend runs on different port
+
+3. Start development server:
+   npm run dev
+   # API will be at http://localhost:3001
+
+4. Available scripts:
+   npm run dev         - Start dev server (with auto-reload)
+   npm run build       - Build TypeScript
+   npm run start       - Run built server
+   npm run db:generate - Generate database migrations
+   npm run db:push     - Push migrations to database
+   npm run lint        - Run ESLint
+
+================================================================================
+DEVELOPMENT WORKFLOW
+================================================================================
+
+Terminal 1 - Backend:
+  cd vlab-api
+  npm run dev
+
+Terminal 2 - Frontend:
+  cd vlab-web
+  npm run dev
+
+Then visit: http://localhost:5173
+
+================================================================================
+SIMULATIONS STRUCTURE
+================================================================================
+
+Frontend components organized by subject:
+  src/components/simulations/
+    physics/
+      - Pendulum.tsx
+      - Projectile.tsx
+    chemistry/
+      - AcidBase.tsx
+    mathematics/
+      - QuadraticEquations.tsx
+
+Formula libraries:
+  src/lib/
+    - physics.ts   (Pendulum period, projectile motion, friction, buoyancy, Ohm's law)
+    - chemistry.ts (pH, reactions, titration, molarity)
+    - math.ts      (Quadratic roots, trigonometry, statistics)
+
+================================================================================
+AUTHENTICATION FLOW
+================================================================================
+
+1. User logs in via LoginPage.tsx
+   - Email, password, and role (student/teacher) required
+   - POST /api/auth/login
+
+2. JWT tokens stored in Zustand auth store
+   - accessToken (15 minutes) 
+   - refreshToken (7 days, httpOnly cookie)
+
+3. API client (src/lib/api.ts) auto-attaches token to requests
+   - Auto-refreshes on 401 response
+
+4. Protected routes via ProtectedRoute component in App.tsx
+
+================================================================================
+DATABASE SCHEMA
+================================================================================
+
+Key tables (per-tenant):
+  - students (student profiles and credentials)
+  - teachers (teacher profiles and credentials)
+  - experiments (simulation metadata)
+  - results (student submission data)
+  - assignments (teacher assignments)
+  - assessmentQuestions (quiz questions per experiment)
+
+Each school gets its own Turso database for complete data isolation.
+
+================================================================================
+KEY FILES TO UNDERSTAND
+================================================================================
+
+Frontend:
+  App.tsx                       - Main app with routing
+  pages/LoginPage.tsx          - Authentication
+  pages/StudentDashboard.tsx   - Experiment browser
+  stores/auth.store.ts         - Auth state (Zustand)
+  lib/api.ts                   - Axios client with JWT handling
+  components/ui/               - Reusable UI components (Button, Card)
+
+Backend:
+  app.ts                       - Express app setup
+  routes/auth.ts               - Authentication endpoints
+  db/tenant.schema.ts          - Database schema
+  middleware/auth.ts           - JWT verification middleware
+  utils/jwt.ts                 - JWT creation/verification
+  utils/crypto.ts              - Password hashing, OTP
+
+================================================================================
+PRODUCTION CHECKLIST
+================================================================================
+
+[ ] Change JWT_SECRET in .env
+[ ] Set NODE_ENV=production
+[ ] Configure Turso database (TURSO_DATABASE_URL, TURSO_AUTH_TOKEN)
+[ ] Configure FRONTEND_URL for CORS
+[ ] Set up email service (RESEND_API_KEY) for password reset
+[ ] Build frontend: npm run build
+[ ] Build backend: npm run build
+[ ] Run migrations: npm run db:push
+[ ] Test authentication flow
+[ ] Set up monitoring/logging
+[ ] Configure SSL/HTTPS
+
+================================================================================

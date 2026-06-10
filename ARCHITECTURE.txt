@@ -1,0 +1,309 @@
+================================================================================
+VLAB SYSTEM ARCHITECTURE
+================================================================================
+
+HIGH-LEVEL OVERVIEW:
+
+   ┌─────────────────────────────────────────────────────────────┐
+   │                    STUDENT/TEACHER BROWSER                  │
+   │                   http://localhost:5173                     │
+   └─────────────────────────────────────────────────────────────┘
+                               │
+                               │ HTTPS/HTTP
+                               │ (Proxy to :3001)
+                               ▼
+   ┌─────────────────────────────────────────────────────────────┐
+   │                    VLAB-WEB (Frontend)                       │
+   │                    React + Vite + Tailwind                  │
+   │  ┌─────────────────────────────────────────────────────────┐ │
+   │  │ Routes & Pages                                          │ │
+   │  │  - LoginPage         (authentication)                   │ │
+   │  │  - StudentDashboard  (experiment browser)               │ │
+   │  │  - Experiment Pages  (simulation views)                 │ │
+   │  └─────────────────────────────────────────────────────────┘ │
+   │  ┌─────────────────────────────────────────────────────────┐ │
+   │  │ Components                                              │ │
+   │  │  - UI Primitives (Button, Card)                        │ │
+   │  │  - Simulations (Physics, Chemistry, Math)              │ │
+   │  └─────────────────────────────────────────────────────────┘ │
+   │  ┌─────────────────────────────────────────────────────────┐ │
+   │  │ State Management                                        │ │
+   │  │  - Zustand (auth store)                                │ │
+   │  │  - Local storage persistence                           │ │
+   │  └─────────────────────────────────────────────────────────┘ │
+   │  ┌─────────────────────────────────────────────────────────┐ │
+   │  │ Libraries                                               │ │
+   │  │  - physics.ts    (12 functions)                        │ │
+   │  │  - chemistry.ts  (6 functions)                         │ │
+   │  │  - math.ts       (12 functions)                        │ │
+   │  │  - api.ts        (Axios + JWT)                         │ │
+   │  └─────────────────────────────────────────────────────────┘ │
+   └─────────────────────────────────────────────────────────────┘
+                               │
+                               │ REST API
+                               │ (JWT Authorization)
+                               ▼
+   ┌─────────────────────────────────────────────────────────────┐
+   │                    VLAB-API (Backend)                        │
+   │                Express + TypeScript + Drizzle              │
+   │  ┌─────────────────────────────────────────────────────────┐ │
+   │  │ HTTP Server (Port 3001)                                │ │
+   │  │  - CORS enabled (http://localhost:5173)                │ │
+   │  │  - Rate limiting (100 req/15 min)                      │ │
+   │  │  - Error handling & logging                            │ │
+   │  └─────────────────────────────────────────────────────────┘ │
+   │  ┌─────────────────────────────────────────────────────────┐ │
+   │  │ Routes & Endpoints                                      │ │
+   │  │  POST   /api/auth/login           (authenticate)       │ │
+   │  │  POST   /api/auth/refresh         (refresh token)      │ │
+   │  │  POST   /api/auth/logout          (invalidate token)   │ │
+   │  │  POST   /api/auth/forgot-password (reset request)      │ │
+   │  │  POST   /api/auth/reset-password  (reset confirmation) │ │
+   │  │  GET    /health                   (health check)       │ │
+   │  └─────────────────────────────────────────────────────────┘ │
+   │  ┌─────────────────────────────────────────────────────────┐ │
+   │  │ Middleware Stack                                        │ │
+   │  │  1. Express JSON parser                                │ │
+   │  │  2. CORS handler                                       │ │
+   │  │  3. Cookie parser                                      │ │
+   │  │  4. Rate limiter                                       │ │
+   │  │  5. Authentication (JWT validation)                    │ │
+   │  │  6. Validation (Zod schemas)                           │ │
+   │  │  7. Error handler                                      │ │
+   │  └─────────────────────────────────────────────────────────┘ │
+   │  ┌─────────────────────────────────────────────────────────┐ │
+   │  │ Utilities                                               │ │
+   │  │  - jwt.ts      (generate, verify tokens)               │ │
+   │  │  - crypto.ts   (hash passwords, OTP)                   │ │
+   │  │  - errors.ts   (custom error classes)                  │ │
+   │  │  - id.ts       (generate unique IDs)                   │ │
+   │  │  - env.ts      (environment variable helpers)          │ │
+   │  └─────────────────────────────────────────────────────────┘ │
+   └─────────────────────────────────────────────────────────────┘
+                               │
+                               │ SQL Queries
+                               │ (Drizzle ORM)
+                               ▼
+   ┌─────────────────────────────────────────────────────────────┐
+   │            DATABASE LAYER (Turso SQLite)                    │
+   │  ┌─────────────────────────────────────────────────────────┐ │
+   │  │ Tenant Database (Per-School Isolation)                 │ │
+   │  │                                                         │ │
+   │  │  USERS:          EXPERIMENTS:      RESULTS:            │ │
+   │  │  ├─ students     ├─ experiments    ├─ results          │ │
+   │  │  └─ teachers     └─ questions      └─ assignments      │ │
+   │  │                                                         │ │
+   │  │  AUTH:           SETTINGS:                             │ │
+   │  │  ├─ token_blacklist    ├─ school_settings             │ │
+   │  │  └─ password_reset_otp └─ (future: preferences)       │ │
+   │  └─────────────────────────────────────────────────────────┘ │
+   │  ┌─────────────────────────────────────────────────────────┐ │
+   │  │ Schema Features                                         │ │
+   │  │  - Indexed queries for performance                     │ │
+   │  │  - Foreign keys for referential integrity             │ │
+   │  │  - Timestamps for audit trail                         │ │
+   │  │  - JSON fields for flexible data                      │ │
+   │  └─────────────────────────────────────────────────────────┘ │
+   └─────────────────────────────────────────────────────────────┘
+
+================================================================================
+AUTHENTICATION FLOW SEQUENCE
+================================================================================
+
+   User                Frontend              API                Database
+    │                    │                   │                    │
+    │  1. Enter Creds    │                   │                    │
+    ├───────────────────>│                   │                    │
+    │                    │  2. POST /login   │                    │
+    │                    ├──────────────────>│ 3. Query student   │
+    │                    │                   ├───────────────────>│
+    │                    │                   │<───────────────────┤
+    │                    │  4. Verify pwd    │                    │
+    │                    │  5. Gen tokens    │                    │
+    │                    │<──────────────────┤                    │
+    │  6. Store tokens   │                   │                    │
+    │<───────────────────┤                   │                    │
+    │                    │                   │                    │
+    │ 7. Request w/ JWT  │                   │                    │
+    ├───────────────────>│ 8. JWT in header  │                    │
+    │                    ├──────────────────>│ 9. Verify JWT      │
+    │                    │<──────────────────┤ 10. Grant access   │
+    │  11. Success       │                   │                    │
+    │<───────────────────┤                   │                    │
+
+================================================================================
+TOKEN LIFECYCLE
+================================================================================
+
+ACCESS TOKEN (JWT):
+  ├─ Duration: 15 minutes
+  ├─ Storage: In-memory (React state via Zustand)
+  ├─ Transmission: Authorization header (Bearer scheme)
+  ├─ Payload: { sub, role, tenant, type, exp, iat }
+  └─ Use: Every API request after login
+
+REFRESH TOKEN:
+  ├─ Duration: 7 days
+  ├─ Storage: HttpOnly cookie (secure, not accessible to JS)
+  ├─ Transmission: HTTP-only cookie (automatic with requests)
+  ├─ Payload: { sub, role, tenant, type, exp, iat }
+  └─ Use: To obtain new access token when expired
+
+REFRESH FLOW:
+  Request made → API returns 401 (access token expired)
+            ↓
+    Frontend catches 401
+            ↓
+    Call POST /api/auth/refresh
+            ↓
+    Backend validates refresh token from cookie
+            ↓
+    Generate new access token
+            ↓
+    Return new access token in response
+            ↓
+    Update state, retry original request
+            ↓
+    Request succeeds with new token
+
+================================================================================
+DATA FLOW EXAMPLE: SOLVE QUADRATIC EQUATION
+================================================================================
+
+1. User enters coefficients (a=1, b=-5, c=6)
+2. Click "Calculate Roots"
+   │
+   └─> Frontend (QuadraticEquations.tsx)
+       └─> Call lib/math.ts::solveQuadratic(1, -5, 6)
+           ├─ Calculate discriminant: b² - 4ac = 49
+           ├─ Calculate roots: x = (5 ± 7) / 2
+           │  └─ x1 = 6, x2 = -1
+           └─ Return { x1, x2, discriminant }
+   
+3. Update component state with roots
+4. SVG visualization re-renders with parabola
+5. Display results in cards
+6. (Optional) Store result via API
+   │
+   └─> POST /api/results
+       ├─ Attach JWT token
+       ├─ Send { experimentId, answers, score, timeTaken }
+       └─> Backend stores in database
+
+================================================================================
+ERROR HANDLING FLOW
+================================================================================
+
+Frontend Error:
+  ├─ Component catches error
+  ├─ Display user-friendly message
+  ├─ Log to console (development)
+  └─ Attempt recovery or redirect
+
+Backend Validation Error (400):
+  ├─ Zod schema validation fails
+  ├─ Return 400 with details
+  ├─ Frontend displays field errors
+  └─ User corrects input
+
+Authentication Error (401):
+  ├─ Token expired → Attempt refresh
+  ├─ Refresh failed → Redirect to login
+  ├─ Invalid token → Logout and redirect
+  └─ No token → Redirect to login
+
+Authorization Error (403):
+  ├─ User role insufficient
+  ├─ Return 403 Forbidden
+  ├─ Frontend displays access denied
+  └─ User requests access or contacts admin
+
+Server Error (500):
+  ├─ Unexpected error in backend
+  ├─ Log full error (development stack trace)
+  ├─ Return generic error message to user
+  └─ Frontend suggests retry or contact support
+
+================================================================================
+SECURITY LAYERS
+================================================================================
+
+Frontend:
+  ✓ Protected routes (ProtectedRoute component)
+  ✓ Token stored in Zustand (not localStorage vulnerable)
+  ✓ HTTPS only (in production)
+  ✓ Input sanitization (React auto-escapes by default)
+  ✓ No sensitive data in DOM (credentials never logged)
+
+Backend:
+  ✓ JWT signature verification (HS256)
+  ✓ Password hashing (bcryptjs, 10 rounds)
+  ✓ Rate limiting (100 req/15 min per IP)
+  ✓ CORS configured (origin whitelist)
+  ✓ Input validation (Zod schemas)
+  ✓ SQL injection prevention (Drizzle ORM)
+  ✓ XSS prevention (no dangerous functions used)
+  ✓ CSRF prevention (SameSite cookies)
+  ✓ Error message sanitization (no stack traces to user)
+
+Database:
+  ✓ Multi-tenant isolation (per-school database)
+  ✓ Row-level security (via authentication)
+  ✓ Indexed queries (prevent N+1)
+  ✓ Foreign key constraints
+
+================================================================================
+PERFORMANCE CONSIDERATIONS
+================================================================================
+
+Frontend Optimization:
+  ✓ Component lazy loading (React.lazy)
+  ✓ SVG visualizations (lightweight graphics)
+  ✓ Tailwind CSS (minimal bundle)
+  ✓ Zustand (minimal state manager)
+  ✓ Vite (fast build, ESM, HMR)
+
+Backend Optimization:
+  ✓ Database indexes on frequently queried fields
+  ✓ Rate limiting (prevent abuse)
+  ✓ Compression (gzip)
+  ✓ Connection pooling (Turso)
+  ✓ Async/await (non-blocking I/O)
+
+Caching (Future):
+  ✓ Redis for session caching
+  ✓ Client-side caching (service worker)
+  ✓ CDN for static assets
+
+================================================================================
+DEPLOYMENT ARCHITECTURE (Production)
+================================================================================
+
+   ┌──────────────────────────────────────────┐
+   │           Vercel (Frontend)              │
+   │  - Automatic deployments from git        │
+   │  - Edge functions for optimization       │
+   │  - CDN for static assets                 │
+   │  - HTTPS with auto certificates          │
+   └──────────────────────────────────────────┘
+                      │
+                      │ API calls to
+                      ▼
+   ┌──────────────────────────────────────────┐
+   │      Railway/Render (Backend)            │
+   │  - Node.js runtime                       │
+   │  - Environment variables from secrets    │
+   │  - Auto-scaling (future)                 │
+   │  - PostgreSQL addon (or external Turso)  │
+   └──────────────────────────────────────────┘
+                      │
+                      │ SQL queries to
+                      ▼
+   ┌──────────────────────────────────────────┐
+   │         Turso (Database)                 │
+   │  - Multi-region SQLite                   │
+   │  - Automatic replication                 │
+   │  - Per-school tenant database            │
+   └──────────────────────────────────────────┘
+
+================================================================================
